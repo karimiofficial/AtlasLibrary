@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتابخانه آنلاین اطلس - افغانستان</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+        }
+        
+        .book-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-panel {
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .star {
+            color: #fbbf24;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .star:hover {
+            color: #f59e0b;
+        }
+        
+        .afghanistan-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23059669' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-gray-50 afghanistan-pattern">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <div class="text-3xl font-bold text-green-600">📚 اطلس</div>
+                    <div class="hidden md:block text-gray-600">کتابخانه آنلاین افغانستان</div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-reverse space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-green-600 font-medium transition-colors">خانه</a>
+                    <a href="#categories" class="text-gray-700 hover:text-green-600 font-medium transition-colors">دسته‌بندی</a>
+                    <a href="#books" class="text-gray-700 hover:text-green-600 font-medium transition-colors">کتاب‌ها</a>
+                    <a href="#about" class="text-gray-700 hover:text-green-600 font-medium transition-colors">درباره ما</a>
+                </nav>
+                
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="toggleSearch()" class="text-gray-600 hover:text-green-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <button onclick="showAdminLogin()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        پنل مدیریت
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search Bar -->
+            <div id="searchBar" class="hidden mt-4">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="جستجوی کتاب، نویسنده یا موضوع..." 
+                           class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                    <svg class="absolute right-4 top-3.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+        <!-- Hero Section -->
+        <section id="home" class="hero-gradient text-white py-20">
+            <div class="container mx-auto px-4 text-center">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    کتابخانه آنلاین اطلس
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 opacity-90">
+                    گنجینه فرهنگ و ادبیات افغانستان
+                </p>
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-reverse md:space-x-4">
+                    <button onclick="document.getElementById('books').scrollIntoView({behavior: 'smooth'})" 
+                            class="bg-white text-green-600 px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                        مرور کتاب‌ها
+                    </button>
+                    <button onclick="document.getElementById('categories').scrollIntoView({behavior: 'smooth'})" 
+                            class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-green-600 transition-colors">
+                        دسته‌بندی‌ها
+                    </button>
+                </div>
+                
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div>
+                        <div class="text-4xl font-bold" id="totalBooksCount">۰</div>
+                        <div class="text-lg opacity-80">کتاب</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold">۶</div>
+                        <div class="text-lg opacity-80">دسته‌بندی</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold">۲۴/۷</div>
+                        <div class="text-lg opacity-80">دسترسی</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section id="categories" class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-center text-gray-800 mb-16">دسته‌بندی کتاب‌ها</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                    <div class="category-card bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('تاریخ افغانستان')">
+                        <div class="text-3xl mb-3">🏛️</div>
+                        <div class="font-semibold">تاریخ افغانستان</div>
+                        <div class="text-sm opacity-80" id="historyCount">۰ کتاب</div>
+                    </div>
+                    
+                    <div class="category-card bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('ادبیات دری')">
+                        <div class="text-3xl mb-3">📖</div>
+                        <div class="font-semibold">ادبیات دری</div>
+                        <div class="text-sm opacity-80" id="literatureCount">۰ کتاب</div>
+                    </div>
+                    
+                    <div class="category-card bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('فرهنگ و سنت')">
+                        <div class="text-3xl mb-3">🎭</div>
+                        <div class="font-semibold">فرهنگ و سنت</div>
+                        <div class="text-sm opacity-80" id="cultureCount">۰ کتاب</div>
+                    </div>
+                    
+                    <div class="category-card bg-gradient-to-br from-red-500 to-red-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('شعر و غزل')">
+                        <div class="text-3xl mb-3">🌹</div>
+                        <div class="font-semibold">شعر و غزل</div>
+                        <div class="text-sm opacity-80" id="poetryCount">۰ کتاب</div>
+                    </div>
+                    
+                    <div class="category-card bg-gradient-to-br from-yellow-500 to-yellow-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('کودکان')">
+                        <div class="text-3xl mb-3">🧸</div>
+                        <div class="font-semibold">کودکان</div>
+                        <div class="text-sm opacity-80" id="childrenCount">۰ کتاب</div>
+                    </div>
+                    
+                    <div class="category-card bg-gradient-to-br from-pink-500 to-pink-600 text-white p-6 rounded-xl text-center" onclick="filterBooks('داستان')">
+                        <div class="text-3xl mb-3">📚</div>
+                        <div class="font-semibold">داستان</div>
+                        <div class="text-sm opacity-80" id="storyCount">۰ کتاب</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Books Section -->
+        <section id="books" class="py-20 bg-gray-100">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800">کتاب‌های موجود</h2>
+                    <div class="flex space-x-reverse space-x-4">
+                        <button onclick="filterBooks('all')" class="filter-btn bg-green-600 text-white px-4 py-2 rounded-lg">همه</button>
+                        <button onclick="filterBooks('جدید')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">جدیدترین</button>
+                        <button onclick="filterBooks('محبوب')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">محبوب‌ترین</button>
+                    </div>
+                </div>
+                
+                <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Books will be loaded here dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-4xl font-bold text-gray-800 mb-8">درباره کتابخانه اطلس</h2>
+                        <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                            کتابخانه آنلاین اطلس با هدف حفظ و گسترش فرهنگ و ادبیات غنی افغانستان راه‌اندازی شده است. ما تلاش می‌کنیم تا آثار ارزشمند نویسندگان و شاعران افغان را در دسترس همگان قرار دهیم.
+                        </p>
+                        <p class="text-lg text-gray-700 mb-8 leading-relaxed">
+                            از کتاب‌های تاریخی گرفته تا آثار معاصر، از شعرهای کلاسیک تا داستان‌های مدرن، همه در این کتابخانه دیجیتال گردآوری شده‌اند تا نسل جوان بتواند با میراث فرهنگی خود آشنا شود.
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="text-center p-4 bg-green-50 rounded-lg">
+                                <div class="text-2xl font-bold text-green-600" id="aboutTotalBooks">۰</div>
+                                <div class="text-gray-600">کتاب</div>
+                            </div>
+                            <div class="text-center p-4 bg-blue-50 rounded-lg">
+                                <div class="text-2xl font-bold text-blue-600">۶</div>
+                                <div class="text-gray-600">دسته‌بندی</div>
+                            </div>
+                            <div class="text-center p-4 bg-purple-50 rounded-lg">
+                                <div class="text-2xl font-bold text-purple-600">۱۰۰%</div>
+                                <div class="text-gray-600">رایگان</div>
+                            </div>
+                            <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                                <div class="text-2xl font-bold text-yellow-600">۲۴/۷</div>
+                                <div class="text-gray-600">دسترسی</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <img src="https://www.facebook.com/share/p/1FUEMKkUot/" alt="کتابخانه اطلس" class="w-full h-96 object-cover rounded-2xl shadow-lg">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel min-h-screen bg-gray-100 p-8">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800">پنل مدیریت کتابخانه اطلس</h1>
+                <button onclick="exitAdmin()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors">
+                    خروج از پنل
+                </button>
+            </div>
+
+            <!-- Admin Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="text-3xl font-bold text-blue-600" id="adminTotalBooks">۰</div>
+                    <div class="text-gray-600">کل کتاب‌ها</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="text-3xl font-bold text-green-600">۶</div>
+                    <div class="text-gray-600">دسته‌بندی‌ها</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="text-3xl font-bold text-purple-600" id="adminTotalViews">۰</div>
+                    <div class="text-gray-600">بازدید کل</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="text-3xl font-bold text-yellow-600" id="adminActiveUsers">۰</div>
+                    <div class="text-gray-600">کاربران فعال</div>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">مدیریت کتاب‌ها</h2>
+                
+                <div class="flex space-x-reverse space-x-4 mb-6">
+                    <button onclick="showAddBookForm()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        افزودن کتاب جدید
+                    </button>
+                    <button onclick="exportData()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                        خروجی داده‌ها
+                    </button>
+                    <button onclick="importData()" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors">
+                        وارد کردن داده‌ها
+                    </button>
+                </div>
+
+                <!-- Add Book Form -->
+                <div id="addBookForm" class="hidden bg-gray-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-semibold mb-4">افزودن کتاب جدید</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="bookTitle" placeholder="عنوان کتاب" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                        <input type="text" id="bookAuthor" placeholder="نویسنده" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                        <select id="bookCategory" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                            <option value="">انتخاب دسته‌بندی</option>
+                            <option value="تاریخ افغانستان">تاریخ افغانستان</option>
+                            <option value="ادبیات دری">ادبیات دری</option>
+                            <option value="فرهنگ و سنت">فرهنگ و سنت</option>
+                            <option value="شعر و غزل">شعر و غزل</option>
+                            <option value="کودکان">کودکان</option>
+                            <option value="داستان">داستان</option>
+                        </select>
+                        <input type="number" id="bookPages" placeholder="تعداد صفحات" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                        <input type="url" id="bookImage" placeholder="لینک تصویر کتاب" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500 md:col-span-2">
+                        <textarea id="bookDescription" placeholder="توضیحات کتاب" rows="3" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500 md:col-span-2"></textarea>
+                    </div>
+                    <div class="flex space-x-reverse space-x-4 mt-4">
+                        <button onclick="addBook()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            افزودن کتاب
+                        </button>
+                        <button onclick="hideAddBookForm()" class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                            انصراف
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Books Management Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-200">
+                                <th class="border border-gray-300 px-4 py-2 text-right">عنوان</th>
+                                <th class="border border-gray-300 px-4 py-2 text-right">نویسنده</th>
+                                <th class="border border-gray-300 px-4 py-2 text-right">دسته‌بندی</th>
+                                <th class="border border-gray-300 px-4 py-2 text-right">صفحات</th>
+                                <th class="border border-gray-300 px-4 py-2 text-right">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBooksTable">
+                            <!-- Books will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">ورود به پنل مدیریت</h2>
+            <div class="space-y-4">
+                <input type="password" id="adminPassword" placeholder="رمز عبور" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500">
+                <div class="flex space-x-reverse space-x-4">
+                    <button onclick="adminLogin()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        ورود
+                    </button>
+                    <button onclick="closeAdminLogin()" class="flex-1 bg-gray-600 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition-colors">
+                        انصراف
+                    </button>
+                </div>
+            </div>
+            <div class="mt-4 text-center text-sm text-gray-600">
+              
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="modal">
+        <div class="bg-white rounded-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <h2 id="modalTitle" class="text-3xl font-bold text-gray-800">عنوان کتاب</h2>
+                    <button onclick="closeBookModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="md:col-span-1">
+                        <img id="modalImage" src="" alt="کتاب" class="w-full rounded-lg shadow-lg">
+                        <div class="mt-4 space-y-3">
+                            <button onclick="startReading()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                شروع مطالعه
+                            </button>
+                            <button onclick="downloadBook()" class="w-full border border-green-600 text-green-600 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors">
+                                دانلود PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">نویسنده:</h3>
+                                <p id="modalAuthor" class="text-gray-600">نام نویسنده</p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">امتیاز:</h3>
+                                <div class="flex items-center">
+                                    <div id="modalRating" class="flex text-yellow-400 text-xl">
+                                        ⭐⭐⭐⭐⭐
+                                    </div>
+                                    <span id="modalRatingText" class="text-gray-500 mr-2">(۴.۸)</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">توضیحات:</h3>
+                                <p id="modalDescription" class="text-gray-600 leading-relaxed">
+                                    توضیحات کتاب در اینجا نمایش داده می‌شود.
+                                </p>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800 mb-2">تعداد صفحات:</h3>
+                                    <p id="modalPages" class="text-gray-600">۳۲۰ صفحه</p>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800 mb-2">دسته‌بندی:</h3>
+                                    <p id="modalCategory" class="text-gray-600">ادبیات</p>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-3">امتیاز دهید:</h3>
+                                <div class="flex space-x-reverse space-x-1">
+                                    <span class="star text-2xl" onclick="rateBook(1)">⭐</span>
+                                    <span class="star text-2xl" onclick="rateBook(2)">⭐</span>
+                                    <span class="star text-2xl" onclick="rateBook(3)">⭐</span>
+                                    <span class="star text-2xl" onclick="rateBook(4)">⭐</span>
+                                    <span class="star text-2xl" onclick="rateBook(5)">⭐</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4">📚 اطلس</h3>
+                    <p class="text-gray-300 mb-4">کتابخانه آنلاین افغانستان، گنجینه فرهنگ و ادبیات دری</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">دسته‌بندی‌ها</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">تاریخ افغانستان</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">ادبیات دری</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">فرهنگ و سنت</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">شعر و غزل</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">خدمات</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">مطالعه آنلاین</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">دانلود کتاب</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">پیشنهاد کتاب</a>
+                        <a href="#" class="block text-gray-300 hover:text-white transition-colors">نقد و بررسی</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تماس با ما</h4>
+                    <div class="space-y-2 text-gray-300">
+                        <p>📧 info@atlas-afghanistan.com</p>
+                        <p>📞 ۰۹۳-۷۰۱۲۳۴۵۶۷</p>
+                        <p>📍 کابل، افغانستان</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-300">© ۱۴۰۳ کتابخانه آنلاین اطلس افغانستان. تمامی حقوق محفوظ است.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Database simulation using localStorage
+        class Database {
+            constructor() {
+                this.initializeData();
+            }
+
+            initializeData() {
+                if (!localStorage.getItem('atlasBooks')) {
+                    const initialBooks = [];
+                    localStorage.setItem('atlasBooks', JSON.stringify(initialBooks));
+                }
+
+                if (!localStorage.getItem('atlasStats')) {
+                    const initialStats = {
+                        totalViews: 0,
+                        activeUsers: 0,
+                        totalDownloads: 0
+                    };
+                    localStorage.setItem('atlasStats', JSON.stringify(initialStats));
+                }
+            }
+
+            getBooks() {
+                return JSON.parse(localStorage.getItem('atlasBooks')) || [];
+            }
+
+            addBook(book) {
+                const books = this.getBooks();
+                book.id = Date.now();
+                book.views = 0;
+                book.rating = 4.0;
+                books.push(book);
+                localStorage.setItem('atlasBooks', JSON.stringify(books));
+                return book;
+            }
+
+            updateBook(id, updatedBook) {
+                const books = this.getBooks();
+                const index = books.findIndex(book => book.id === id);
+                if (index !== -1) {
+                    books[index] = { ...books[index], ...updatedBook };
+                    localStorage.setItem('atlasBooks', JSON.stringify(books));
+                    return books[index];
+                }
+                return null;
+            }
+
+            deleteBook(id) {
+                const books = this.getBooks();
+                const filteredBooks = books.filter(book => book.id !== id);
+                localStorage.setItem('atlasBooks', JSON.stringify(filteredBooks));
+                return true;
+            }
+
+            getStats() {
+                return JSON.parse(localStorage.getItem('atlasStats')) || {};
+            }
+
+            updateStats(stats) {
+                localStorage.setItem('atlasStats', JSON.stringify(stats));
+            }
+        }
+
+        // Initialize database
+        const db = new Database();
+        let isAdminLoggedIn = false;
+        let currentBooks = [];
+
+        // Load books on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBooks();
+            updateCounts();
+        });
+
+        function loadBooks() {
+            currentBooks = db.getBooks();
+            displayBooks(currentBooks);
+            if (isAdminLoggedIn) {
+                loadAdminBooksTable();
+            }
+        }
+
+        function displayBooks(books) {
+            const booksGrid = document.getElementById('booksGrid');
+            booksGrid.innerHTML = '';
+
+            books.forEach(book => {
+                const bookCard = createBookCard(book);
+                booksGrid.appendChild(bookCard);
+            });
+        }
+
+        function createBookCard(book) {
+            const card = document.createElement('div');
+            card.className = 'book-card bg-white rounded-xl shadow-lg overflow-hidden';
+            card.setAttribute('data-category', book.category);
+            card.onclick = () => openBookModal(book);
+
+            const stars = '⭐'.repeat(Math.floor(book.rating));
+            
+            card.innerHTML = `
+                <img src="${book.image}" alt="${book.title}" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2">${book.title}</h3>
+                    <p class="text-gray-600 mb-3">${book.author}</p>
+                    <div class="flex items-center mb-3">
+                        <div class="flex text-yellow-400">
+                            ${stars}
+                        </div>
+                        <span class="text-gray-500 text-sm mr-2">(${book.rating})</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-green-600 font-semibold">رایگان</span>
+                        <span class="text-sm text-gray-500">${book.pages} صفحه</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function updateCounts() {
+            const books = db.getBooks();
+            const totalBooks = books.length;
+            
+            // Count books by category
+            const categoryCounts = {};
+            books.forEach(book => {
+                categoryCounts[book.category] = (categoryCounts[book.category] || 0) + 1;
+            });
+
+            // Update main page counts
+            document.getElementById('totalBooksCount').textContent = totalBooks;
+            document.getElementById('aboutTotalBooks').textContent = totalBooks;
+
+            // Update category counts
+            document.getElementById('historyCount').textContent = `${categoryCounts['تاریخ افغانستان'] || 0} کتاب`;
+            document.getElementById('literatureCount').textContent = `${categoryCounts['ادبیات دری'] || 0} کتاب`;
+            document.getElementById('cultureCount').textContent = `${categoryCounts['فرهنگ و سنت'] || 0} کتاب`;
+            document.getElementById('poetryCount').textContent = `${categoryCounts['شعر و غزل'] || 0} کتاب`;
+            document.getElementById('childrenCount').textContent = `${categoryCounts['کودکان'] || 0} کتاب`;
+            document.getElementById('storyCount').textContent = `${categoryCounts['داستان'] || 0} کتاب`;
+
+            // Update admin counts
+            if (isAdminLoggedIn) {
+                document.getElementById('adminTotalBooks').textContent = totalBooks;
+                const stats = db.getStats();
+                document.getElementById('adminTotalViews').textContent = stats.totalViews || 0;
+                document.getElementById('adminActiveUsers').textContent = stats.activeUsers || 0;
+            }
+        }
+
+        // Search functionality
+        function toggleSearch() {
+            const searchBar = document.getElementById('searchBar');
+            searchBar.classList.toggle('hidden');
+            if (!searchBar.classList.contains('hidden')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredBooks = currentBooks.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) ||
+                book.author.toLowerCase().includes(searchTerm) ||
+                book.category.toLowerCase().includes(searchTerm)
+            );
+            displayBooks(filteredBooks);
+        });
+
+        // Filter books
+        function filterBooks(category) {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            
+            // Update filter buttons
+            filterBtns.forEach(btn => {
+                btn.classList.remove('bg-green-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+
+            let filteredBooks;
+            if (category === 'all') {
+                filteredBooks = currentBooks;
+                event.target.classList.add('bg-green-600', 'text-white');
+                event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            } else {
+                filteredBooks = currentBooks.filter(book => book.category === category);
+            }
+
+            displayBooks(filteredBooks);
+        }
+
+        // Book modal functions
+        function openBookModal(book) {
+            const modal = document.getElementById('bookModal');
+            
+            document.getElementById('modalTitle').textContent = book.title;
+            document.getElementById('modalAuthor').textContent = book.author;
+            document.getElementById('modalRating').textContent = '⭐'.repeat(Math.floor(book.rating));
+            document.getElementById('modalRatingText').textContent = `(${book.rating})`;
+            document.getElementById('modalPages').textContent = `${book.pages} صفحه`;
+            document.getElementById('modalCategory').textContent = book.category;
+            document.getElementById('modalImage').src = book.image;
+            document.getElementById('modalDescription').textContent = book.description;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Update view count
+            book.views++;
+            db.updateBook(book.id, { views: book.views });
+        }
+
+        function closeBookModal() {
+            const modal = document.getElementById('bookModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function startReading() {
+            alert('مطالعه آنلاین در حال توسعه است. به زودی این قابلیت اضافه خواهد شد.');
+        }
+
+        function downloadBook() {
+            alert('دانلود کتاب شروع شد! فایل PDF در حال آماده‌سازی است.');
+        }
+
+        function rateBook(rating) {
+            alert(`شما امتیاز ${rating} ستاره به این کتاب دادید. متشکریم!`);
+        }
+
+        // Admin functions
+        function showAdminLogin() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('active');
+            document.getElementById('adminPassword').focus();
+        }
+
+        function closeAdminLogin() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.remove('active');
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === 'admin123') {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                showAdminPanel();
+            } else {
+                alert('رمز عبور اشتباه است!');
+            }
+        }
+
+        function showAdminPanel() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('adminPanel').classList.add('active');
+            loadAdminBooksTable();
+            updateCounts();
+        }
+
+        function exitAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+
+        function showAddBookForm() {
+            document.getElementById('addBookForm').classList.remove('hidden');
+        }
+
+        function hideAddBookForm() {
+            document.getElementById('addBookForm').classList.add('hidden');
+            clearAddBookForm();
+        }
+
+        function clearAddBookForm() {
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookCategory').value = '';
+            document.getElementById('bookPages').value = '';
+            document.getElementById('bookImage').value = '';
+            document.getElementById('bookDescription').value = '';
+        }
+
+        function addBook() {
+            const title = document.getElementById('bookTitle').value;
+            const author = document.getElementById('bookAuthor').value;
+            const category = document.getElementById('bookCategory').value;
+            const pages = parseInt(document.getElementById('bookPages').value);
+            const image = document.getElementById('bookImage').value;
+            const description = document.getElementById('bookDescription').value;
+
+            if (!title || !author || !category || !pages || !description) {
+                alert('لطفاً تمام فیلدهای ضروری را پر کنید.');
+                return;
+            }
+
+            const newBook = {
+                title,
+                author,
+                category,
+                pages,
+                image: image || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                description
+            };
+
+            db.addBook(newBook);
+            loadBooks();
+            loadAdminBooksTable();
+            updateCounts();
+            hideAddBookForm();
+            alert('کتاب با موفقیت اضافه شد!');
+        }
+
+        function loadAdminBooksTable() {
+            const books = db.getBooks();
+            const tableBody = document.getElementById('adminBooksTable');
+            tableBody.innerHTML = '';
+
+            books.forEach(book => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="border border-gray-300 px-4 py-2">${book.title}</td>
+                    <td class="border border-gray-300 px-4 py-2">${book.author}</td>
+                    <td class="border border-gray-300 px-4 py-2">${book.category}</td>
+                    <td class="border border-gray-300 px-4 py-2">${book.pages}</td>
+                    <td class="border border-gray-300 px-4 py-2">
+                        <button onclick="editBook(${book.id})" class="bg-blue-600 text-white px-3 py-1 rounded mr-2 hover:bg-blue-700">ویرایش</button>
+                        <button onclick="deleteBook(${book.id})" class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">حذف</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function editBook(id) {
+            const books = db.getBooks();
+            const book = books.find(b => b.id === id);
+            if (book) {
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookCategory').value = book.category;
+                document.getElementById('bookPages').value = book.pages;
+                document.getElementById('bookImage').value = book.image;
+                document.getElementById('bookDescription').value = book.description;
+                
+                showAddBookForm();
+                
+                // Change add button to update button
+                const addButton = document.querySelector('#addBookForm button[onclick="addBook()"]');
+                addButton.textContent = 'به‌روزرسانی کتاب';
+                addButton.setAttribute('onclick', `updateBook(${id})`);
+            }
+        }
+
+        function updateBook(id) {
+            const title = document.getElementById('bookTitle').value;
+            const author = document.getElementById('bookAuthor').value;
+            const category = document.getElementById('bookCategory').value;
+            const pages = parseInt(document.getElementById('bookPages').value);
+            const image = document.getElementById('bookImage').value;
+            const description = document.getElementById('bookDescription').value;
+
+            if (!title || !author || !category || !pages || !description) {
+                alert('لطفاً تمام فیلدهای ضروری را پر کنید.');
+                return;
+            }
+
+            const updatedBook = {
+                title,
+                author,
+                category,
+                pages,
+                image: image || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                description
+            };
+
+            db.updateBook(id, updatedBook);
+            loadBooks();
+            loadAdminBooksTable();
+            updateCounts();
+            hideAddBookForm();
+            
+            // Reset button
+            const updateButton = document.querySelector('#addBookForm button[onclick^="updateBook"]');
+            updateButton.textContent = 'افزودن کتاب';
+            updateButton.setAttribute('onclick', 'addBook()');
+            
+            alert('کتاب با موفقیت به‌روزرسانی شد!');
+        }
+
+        function deleteBook(id) {
+            if (confirm('آیا مطمئن هستید که می‌خواهید این کتاب را حذف کنید؟')) {
+                db.deleteBook(id);
+                loadBooks();
+                loadAdminBooksTable();
+                updateCounts();
+                alert('کتاب با موفقیت حذف شد!');
+            }
+        }
+
+        function exportData() {
+            const books = db.getBooks();
+            const stats = db.getStats();
+            const data = { books, stats };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'atlas-library-data.json';
+            link.click();
+            
+            alert('داده‌ها با موفقیت خروجی گرفته شد!');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            if (data.books && Array.isArray(data.books)) {
+                                localStorage.setItem('atlasBooks', JSON.stringify(data.books));
+                                if (data.stats) {
+                                    localStorage.setItem('atlasStats', JSON.stringify(data.stats));
+                                }
+                                loadBooks();
+                                loadAdminBooksTable();
+                                updateCounts();
+                                alert('داده‌ها با موفقیت وارد شدند!');
+                            } else {
+                                alert('فرمت فایل نامعتبر است!');
+                            }
+                        } catch (error) {
+                            alert('خطا در خواندن فایل!');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            input.click();
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Enter key for admin login
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adminLogin();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9765f26225aff9d1',t:'MTc1NjQwNjUyOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
